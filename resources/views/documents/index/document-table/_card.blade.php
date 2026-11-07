@@ -1,6 +1,13 @@
 {{-- Card (mobile) --}}
 <div class="p-4 space-y-2.5">
-    <div class="font-medium text-gray-900 dark:text-white">{{ $document->name }}</div>
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="font-medium text-gray-900 dark:text-white">{{ $document->name }}</span>
+        @if($document->file_extension)
+            <span class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium uppercase text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                {{ $document->file_extension }}
+            </span>
+        @endif
+    </div>
 
     @if($document->notes)
         <div class="text-sm text-gray-500 dark:text-gray-400">{{ Str::limit($document->notes, 50) }}</div>
