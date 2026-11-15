@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToActiveProject;
 use Illuminate\Database\Eloquent\Model;
 
 class Timesheet extends Model
 {
+    use BelongsToActiveProject;
+
     protected $fillable = [
         'project_id',
         'year',
@@ -18,8 +21,8 @@ class Timesheet extends Model
     protected $casts = [
         'daily_hours' => 'array',
         'hourly_rate' => 'decimal:2',
-        'year'        => 'integer',
-        'month'       => 'integer',
+        'year' => 'integer',
+        'month' => 'integer',
     ];
 
     public function project()
@@ -45,15 +48,15 @@ class Timesheet extends Model
     public static function monthNames(): array
     {
         return [
-            1  => __('timesheets.months.january'),
-            2  => __('timesheets.months.february'),
-            3  => __('timesheets.months.march'),
-            4  => __('timesheets.months.april'),
-            5  => __('timesheets.months.may'),
-            6  => __('timesheets.months.june'),
-            7  => __('timesheets.months.july'),
-            8  => __('timesheets.months.august'),
-            9  => __('timesheets.months.september'),
+            1 => __('timesheets.months.january'),
+            2 => __('timesheets.months.february'),
+            3 => __('timesheets.months.march'),
+            4 => __('timesheets.months.april'),
+            5 => __('timesheets.months.may'),
+            6 => __('timesheets.months.june'),
+            7 => __('timesheets.months.july'),
+            8 => __('timesheets.months.august'),
+            9 => __('timesheets.months.september'),
             10 => __('timesheets.months.october'),
             11 => __('timesheets.months.november'),
             12 => __('timesheets.months.december'),

@@ -17,11 +17,12 @@ class DocumentIndexQuery
     public function handle(): LengthAwarePaginator
     {
         $query = Document::with(['project', 'labels'])
+            ->withActiveProject()
             ->recent();
 
         // Filter by label
         if ($labelId = request('label_id')) {
-            $query->whereHas('labels', fn($q) => $q->where('labels.id', $labelId));
+            $query->whereHas('labels', fn ($q) => $q->where('labels.id', $labelId));
         }
 
         // Search by name

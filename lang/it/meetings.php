@@ -15,7 +15,7 @@ return [
     'no_meetings' => 'Nessun meeting',
     'no_meetings_description' => 'Programma il tuo primo meeting per questo progetto',
     'confirm_delete' => 'Sei sicuro di voler eliminare questo meeting?',
-    
+
     'project' => 'Progetto',
     'description' => 'Descrizione',
     'scheduled_at' => 'Programmato per',
@@ -28,7 +28,7 @@ return [
     'join_link' => 'Partecipa',
 
     'all_statuses' => 'Tutti gli Stati',
-    
+
     'status_scheduled' => 'Programmato',
     'status_completed' => 'Completato',
     'status_cancelled' => 'Annullato',
@@ -38,6 +38,9 @@ return [
     'deleted_successfully' => 'Meeting eliminato con successo',
     'marked_completed' => 'Meeting segnato come completato',
     'marked_cancelled' => 'Meeting segnato come annullato',
+    'mark_completed' => 'Segna come completato',
+    'mark_cancelled' => 'Segna come annullato',
+    'confirm_cancel' => 'Vuoi annullare questo meeting?',
 
     'stats' => [
         'upcoming' => 'Prossimi',

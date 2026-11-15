@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToActiveProject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Document extends Model
 {
-    use HasFactory;
+    use BelongsToActiveProject, HasFactory;
 
     /**
      * Mass assignable attributes
@@ -52,16 +53,16 @@ class Document extends Model
 
     public function scopeWithLabel($query, int $labelId)
     {
-        return $query->whereHas('labels', function($q) use ($labelId) {
+        return $query->whereHas('labels', function ($q) use ($labelId) {
             $q->where('labels.id', $labelId);
         });
     }
 
     public function scopeSearch($query, string $search)
     {
-        return $query->where(function($q) use ($search) {
+        return $query->where(function ($q) use ($search) {
             $q->where('name', 'like', "%{$search}%")
-              ->orWhereHas('project', fn($p) => $p->where('name', 'like', "%{$search}%"));
+                ->orWhereHas('project', fn ($p) => $p->where('name', 'like', "%{$search}%"));
         });
     }
 
@@ -76,19 +77,19 @@ class Document extends Model
 
     public function getFileSizeAttribute(): ?string
     {
-        if (!$this->file_path) {
+        if (! $this->file_path) {
             return null;
         }
 
         $bytes = \Storage::size($this->file_path);
-        
+
         if ($bytes >= 1048576) {
-            return round($bytes / 1048576, 2) . ' MB';
+            return round($bytes / 1048576, 2).' MB';
         } elseif ($bytes >= 1024) {
-            return round($bytes / 1024, 2) . ' KB';
+            return round($bytes / 1024, 2).' KB';
         }
-        
-        return $bytes . ' B';
+
+        return $bytes.' B';
     }
 
     public function getFileExtensionAttribute(): string

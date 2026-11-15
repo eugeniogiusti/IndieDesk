@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Meetings;
 
-use App\Models\Project;
-use App\Models\Meeting;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Meetings\StoreMeetingRequest;
 use App\Http\Requests\Meetings\UpdateMeetingRequest;
+use App\Models\Meeting;
+use App\Models\Project;
 use App\Queries\Meetings\MeetingIndexQuery;
 use App\Queries\Meetings\MeetingStatsQuery;
 use App\Services\Calendar\GoogleCalendarSync;
@@ -79,8 +79,9 @@ class MeetingController extends Controller
 
         $this->calendarSync->sync($meeting);
 
+        // Back to the calling page (e.g. meetings index with filters), project show as fallback
         return redirect()
-            ->route('projects.show', ['project' => $project, 'tab' => 'meetings'])
+            ->back(fallback: route('projects.show', ['project' => $project, 'tab' => 'meetings']))
             ->with('success', __('meetings.marked_completed'));
     }
 
@@ -93,8 +94,9 @@ class MeetingController extends Controller
 
         $this->calendarSync->sync($meeting);
 
+        // Back to the calling page (e.g. meetings index with filters), project show as fallback
         return redirect()
-            ->route('projects.show', ['project' => $project, 'tab' => 'meetings'])
+            ->back(fallback: route('projects.show', ['project' => $project, 'tab' => 'meetings']))
             ->with('success', __('meetings.marked_cancelled'));
     }
 }

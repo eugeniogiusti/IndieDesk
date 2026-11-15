@@ -1,14 +1,25 @@
 {{-- Card (mobile) --}}
-<div class="p-4 space-y-2.5 {{ $task->isDone() ? 'opacity-60' : '' }}">
+<div x-data="taskToggle({{ $task->id }}, {{ $task->project_id }}, '{{ $task->status }}')"
+     class="p-4 space-y-2.5"
+     :class="{ 'opacity-60': isDone }">
     <div class="flex items-start justify-between gap-2">
-        <div class="font-medium text-gray-900 dark:text-white {{ $task->isDone() ? 'line-through' : '' }}">
-            {{ $task->title }}
+        <div class="flex items-start gap-3 min-w-0">
+            {{-- Toggle Circle --}}
+            @include('tasks.partials._toggle-button')
+
+            <div class="font-medium text-gray-900 dark:text-white"
+                 :class="{ 'line-through': isDone }">
+                {{ $task->title }}
+            </div>
         </div>
-        <x-tasks.status-badge :status="$task->status" />
+        <div class="flex-shrink-0">
+            @include('tasks.partials._status-badge-reactive')
+        </div>
     </div>
 
     @if($task->description)
-        <div class="text-sm text-gray-500 dark:text-gray-400 {{ $task->isDone() ? 'line-through' : '' }}">
+        <div class="text-sm text-gray-500 dark:text-gray-400"
+             :class="{ 'line-through': isDone }">
             {{ Str::limit($task->description, 80) }}
         </div>
     @endif

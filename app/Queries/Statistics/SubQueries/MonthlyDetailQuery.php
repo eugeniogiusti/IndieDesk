@@ -30,15 +30,16 @@ class MonthlyDetailQuery
         $payments = $this->getPayments();
 
         return [
-            'costs'    => $this->getCosts(),
+            'costs' => $this->getCosts(),
             'payments' => $payments,
-            'payment_tax_estimates' => (new PaymentTaxCalculator())->calculateForPayments($payments),
+            'payment_tax_estimates' => (new PaymentTaxCalculator)->calculateForPayments($payments),
         ];
     }
 
     private function getCosts()
     {
         return Cost::with(['project.client', 'project.clients'])
+            ->withActiveProject()
             ->where('currency', $this->currency)
             ->whereBetween('paid_at', [$this->startDate, $this->endDate])
             ->orderBy('paid_at')
@@ -48,6 +49,7 @@ class MonthlyDetailQuery
     private function getPayments()
     {
         return Payment::with(['project.client', 'project.clients', 'client'])
+            ->withActiveProject()
             ->paid()
             ->where('currency', $this->currency)
             ->whereBetween('paid_at', [$this->startDate, $this->endDate])

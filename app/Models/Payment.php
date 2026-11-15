@@ -3,17 +3,18 @@
 namespace App\Models;
 
 use App\Contracts\CalendarEventable;
+use App\Models\Concerns\BelongsToActiveProject;
 use App\Services\Calendar\CalendarEvent;
 use App\Services\Calendar\GoogleCalendarLinkBuilder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 
 class Payment extends Model implements CalendarEventable
 {
-    use HasFactory;
+    use BelongsToActiveProject, HasFactory;
 
     protected static function boot()
     {
@@ -108,7 +109,7 @@ class Payment extends Model implements CalendarEventable
     {
         return $query->whereBetween('paid_at', [
             now()->startOfMonth(),
-            now()->endOfMonth()
+            now()->endOfMonth(),
         ]);
     }
 
@@ -116,7 +117,7 @@ class Payment extends Model implements CalendarEventable
     {
         return $query->whereBetween('paid_at', [
             now()->startOfYear(),
-            now()->endOfYear()
+            now()->endOfYear(),
         ]);
     }
 
@@ -131,7 +132,7 @@ class Payment extends Model implements CalendarEventable
 
     public function isPaid(): bool
     {
-        return !is_null($this->paid_at);
+        return ! is_null($this->paid_at);
     }
 
     public function isPending(): bool
@@ -181,12 +182,12 @@ class Payment extends Model implements CalendarEventable
 
     public function hasInvoice(): bool
     {
-        return !is_null($this->invoice_path);
+        return ! is_null($this->invoice_path);
     }
 
     public function getInvoiceDownloadUrl(): ?string
     {
-        if (!$this->hasInvoice()) {
+        if (! $this->hasInvoice()) {
             return null;
         }
 
@@ -195,7 +196,7 @@ class Payment extends Model implements CalendarEventable
 
     public function getInvoicePreviewUrl(): ?string
     {
-        if (!$this->hasInvoice()) {
+        if (! $this->hasInvoice()) {
             return null;
         }
 
@@ -222,7 +223,7 @@ class Payment extends Model implements CalendarEventable
 
     public function googleCalendarUrl(): ?string
     {
-        if (!$this->hasCalendarDate()) {
+        if (! $this->hasCalendarDate()) {
             return null;
         }
 
@@ -236,7 +237,7 @@ class Payment extends Model implements CalendarEventable
 
     public function calendarTitleBody(): string
     {
-        return __('payments.invoice') . ": [{$this->project->name}] {$this->getFormattedAmount()}";
+        return __('payments.invoice').": [{$this->project->name}] {$this->getFormattedAmount()}";
     }
 
     private function buildCalendarDescription(): string
@@ -258,15 +259,15 @@ class Payment extends Model implements CalendarEventable
         $project = $this->project;
         $lines = [];
 
-        $lines[] = '📁 ' . mb_strtoupper(__('payments.project'));
+        $lines[] = '📁 '.mb_strtoupper(__('payments.project'));
         $lines[] = '────────────────';
-        $lines[] = __('projects.name') . ': ' . $project->name;
+        $lines[] = __('projects.name').': '.$project->name;
 
         if ($project->client) {
-            $lines[] = __('clients.client') . ': ' . $project->client->name;
+            $lines[] = __('clients.client').': '.$project->client->name;
         }
 
-        $lines[] = 'Link: ' . route('projects.show', $project);
+        $lines[] = 'Link: '.route('projects.show', $project);
 
         return implode("\n", $lines);
     }
@@ -275,15 +276,15 @@ class Payment extends Model implements CalendarEventable
     {
         $lines = [];
 
-        $lines[] = '📝 ' . mb_strtoupper(__('projects.details'));
+        $lines[] = '📝 '.mb_strtoupper(__('projects.details'));
         $lines[] = '────────────────';
-        $lines[] = __('payments.amount') . ': ' . $this->getFormattedAmount();
+        $lines[] = __('payments.amount').': '.$this->getFormattedAmount();
         $date = $this->paid_at ?? $this->due_date;
         $dateLabel = $this->paid_at ? __('payments.paid_at') : __('payments.due_date');
-        $lines[] = $dateLabel . ': ' . $date->format('d/m/Y');
+        $lines[] = $dateLabel.': '.$date->format('d/m/Y');
 
         if ($this->reference) {
-            $lines[] = __('payments.reference') . ': ' . $this->reference;
+            $lines[] = __('payments.reference').': '.$this->reference;
         }
 
         return implode("\n", $lines);
@@ -293,7 +294,7 @@ class Payment extends Model implements CalendarEventable
     {
         $lines = [];
 
-        $lines[] = '📄 ' . mb_strtoupper(__('payments.notes'));
+        $lines[] = '📄 '.mb_strtoupper(__('payments.notes'));
         $lines[] = '────────────────';
         $lines[] = $this->notes;
 
@@ -308,7 +309,7 @@ class Payment extends Model implements CalendarEventable
         return array_merge(
             $this->only(array_merge(['id'], $this->fillable)),
             [
-                'paid_at'  => $this->paid_at?->format('Y-m-d') ?? '',
+                'paid_at' => $this->paid_at?->format('Y-m-d') ?? '',
                 'due_date' => $this->due_date?->format('Y-m-d') ?? '',
             ],
             $extra

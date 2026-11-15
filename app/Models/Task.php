@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\CalendarEventable;
+use App\Models\Concerns\BelongsToActiveProject;
 use App\Services\Calendar\CalendarEvent;
 use App\Services\Calendar\GoogleCalendarLinkBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model implements CalendarEventable
 {
-    use HasFactory;
+    use BelongsToActiveProject, HasFactory;
 
     /**
      * Mass assignable attributes
@@ -106,8 +107,8 @@ class Task extends Model implements CalendarEventable
     public function scopeOverdue($query)
     {
         return $query->whereNotNull('due_date')
-                     ->where('due_date', '<', now())
-                     ->where('status', '!=', 'done');
+            ->where('due_date', '<', now())
+            ->where('status', '!=', 'done');
     }
 
     public function scopeOpen($query)
@@ -156,7 +157,7 @@ class Task extends Model implements CalendarEventable
 
     public function googleCalendarUrl(): ?string
     {
-        if (!$this->hasCalendarDate()) {
+        if (! $this->hasCalendarDate()) {
             return null;
         }
 
@@ -196,15 +197,15 @@ class Task extends Model implements CalendarEventable
         $project = $this->project;
         $lines = [];
 
-        $lines[] = '📁 ' . mb_strtoupper(__('tasks.project'));
+        $lines[] = '📁 '.mb_strtoupper(__('tasks.project'));
         $lines[] = '────────────────';
-        $lines[] = __('projects.name') . ': ' . $project->name;
+        $lines[] = __('projects.name').': '.$project->name;
 
         if ($project->client) {
-            $lines[] = __('clients.client') . ': ' . $project->client->name;
+            $lines[] = __('clients.client').': '.$project->client->name;
         }
 
-        $lines[] = 'Link: ' . route('projects.show', $project);
+        $lines[] = 'Link: '.route('projects.show', $project);
 
         return implode("\n", $lines);
     }
@@ -213,13 +214,13 @@ class Task extends Model implements CalendarEventable
     {
         $lines = [];
 
-        $lines[] = '📝 ' . mb_strtoupper(__('projects.details'));
+        $lines[] = '📝 '.mb_strtoupper(__('projects.details'));
         $lines[] = '────────────────';
-        $lines[] = __('tasks.type') . ': ' . __('tasks.type_' . $this->type);
-        $lines[] = __('tasks.status') . ': ' . __('tasks.status_' . $this->status);
+        $lines[] = __('tasks.type').': '.__('tasks.type_'.$this->type);
+        $lines[] = __('tasks.status').': '.__('tasks.status_'.$this->status);
 
         if ($this->priority) {
-            $lines[] = __('tasks.priority') . ': ' . __('tasks.priority_' . $this->priority);
+            $lines[] = __('tasks.priority').': '.__('tasks.priority_'.$this->priority);
         }
 
         return implode("\n", $lines);
@@ -229,7 +230,7 @@ class Task extends Model implements CalendarEventable
     {
         $lines = [];
 
-        $lines[] = '📄 ' . mb_strtoupper(__('tasks.description'));
+        $lines[] = '📄 '.mb_strtoupper(__('tasks.description'));
         $lines[] = '────────────────';
         $lines[] = $this->description;
 
@@ -243,19 +244,19 @@ class Task extends Model implements CalendarEventable
     public function toFormPayload(array $extra = []): array
     {
         $documents = $this->relationLoaded('taskDocuments')
-            ? $this->taskDocuments->map(fn($doc) => [
-                'id'           => $doc->id,
-                'name'         => $doc->name,
-                'extension'    => $doc->file_extension,
+            ? $this->taskDocuments->map(fn ($doc) => [
+                'id' => $doc->id,
+                'name' => $doc->name,
+                'extension' => $doc->file_extension,
                 'download_url' => $doc->getDownloadUrl(),
-                'delete_url'   => $doc->getDeleteUrl(),
+                'delete_url' => $doc->getDeleteUrl(),
             ])->toArray()
             : [];
 
         return array_merge(
             $this->only(array_merge(['id'], $this->fillable)),
             [
-                'due_date'  => $this->due_date?->format('Y-m-d') ?? '',
+                'due_date' => $this->due_date?->format('Y-m-d') ?? '',
                 'documents' => $documents,
             ],
             $extra

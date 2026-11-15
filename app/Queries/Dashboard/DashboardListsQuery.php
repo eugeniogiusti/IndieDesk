@@ -41,7 +41,7 @@ class DashboardListsQuery
             'upcoming_meetings' => $upcomingMeetings,
             'overdue_payments' => $overduePayments,
             'recent_payments' => $recentPayments,
-            'recent_payments_tax_estimates' => (new PaymentTaxCalculator())->calculateForPayments($recentPayments),
+            'recent_payments_tax_estimates' => (new PaymentTaxCalculator)->calculateForPayments($recentPayments),
             'recent_costs' => $recentCosts,
             'projects_due_soon' => $projectsDueSoon,
         ];
@@ -53,6 +53,7 @@ class DashboardListsQuery
     private function getTasksDueSoon(): Collection
     {
         return Task::query()
+            ->withActiveProject()
             ->with('taskDocuments')
             ->open()
             ->whereNotNull('due_date')
@@ -68,6 +69,7 @@ class DashboardListsQuery
     private function getUpcomingMeetings(): Collection
     {
         return Meeting::query()
+            ->withActiveProject()
             ->upcoming()
             ->take(5)
             ->get();
@@ -79,6 +81,7 @@ class DashboardListsQuery
     private function getOverduePayments(): Collection
     {
         return Payment::query()
+            ->withActiveProject()
             ->with('client:id,name')
             ->overdue()
             ->orderBy('due_date')
@@ -92,6 +95,7 @@ class DashboardListsQuery
     private function getRecentPayments(): Collection
     {
         return Payment::query()
+            ->withActiveProject()
             ->with('client:id,name')
             ->paid()
             ->latest('paid_at')
@@ -105,6 +109,7 @@ class DashboardListsQuery
     private function getRecentCosts(): Collection
     {
         return Cost::query()
+            ->withActiveProject()
             ->whereNotNull('paid_at')
             ->latest('paid_at')
             ->take(5)
@@ -131,7 +136,7 @@ class DashboardListsQuery
 
         foreach ($lists as $items) {
             foreach ($items as $item) {
-                if (!$item->project_id) {
+                if (! $item->project_id) {
                     continue;
                 }
                 if (isset($projects[$item->project_id])) {

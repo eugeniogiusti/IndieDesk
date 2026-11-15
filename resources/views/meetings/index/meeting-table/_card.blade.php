@@ -2,7 +2,10 @@
 <div class="p-4 space-y-2.5">
     <div class="flex items-start justify-between gap-2">
         <div class="font-medium text-gray-900 dark:text-white">{{ $meeting->title }}</div>
-        <x-meetings.status-badge :status="$meeting->status" />
+        <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+            <x-meetings.status-badge :status="$meeting->status" />
+            @include('meetings.partials._status-actions')
+        </div>
     </div>
 
     @if($meeting->description)

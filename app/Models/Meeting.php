@@ -3,14 +3,16 @@
 namespace App\Models;
 
 use App\Contracts\CalendarEventable;
+use App\Models\Concerns\BelongsToActiveProject;
 use App\Services\Calendar\CalendarEvent;
 use App\Services\Calendar\GoogleCalendarLinkBuilder;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Meeting extends Model implements CalendarEventable
 {
-    use HasFactory;
+    use BelongsToActiveProject, HasFactory;
 
     /**
      * Mass assignable attributes
@@ -71,8 +73,8 @@ class Meeting extends Model implements CalendarEventable
     public function scopeUpcoming($query)
     {
         return $query->where('status', 'scheduled')
-                     ->where('scheduled_at', '>', now())
-                     ->orderBy('scheduled_at', 'asc');
+            ->where('scheduled_at', '>', now())
+            ->orderBy('scheduled_at', 'asc');
     }
 
     public function scopeToday($query)
@@ -84,7 +86,7 @@ class Meeting extends Model implements CalendarEventable
     {
         return $query->whereBetween('scheduled_at', [
             now()->startOfWeek(),
-            now()->endOfWeek()
+            now()->endOfWeek(),
         ]);
     }
 
@@ -122,7 +124,7 @@ class Meeting extends Model implements CalendarEventable
         return $this->status === 'cancelled';
     }
 
-    public function getEndTime(): \Carbon\Carbon
+    public function getEndTime(): Carbon
     {
         return $this->scheduled_at->copy()->addMinutes($this->duration_minutes);
     }
@@ -150,7 +152,7 @@ class Meeting extends Model implements CalendarEventable
 
     public function googleCalendarUrl(): ?string
     {
-        if (!$this->hasCalendarDate()) {
+        if (! $this->hasCalendarDate()) {
             return null;
         }
 
@@ -186,15 +188,15 @@ class Meeting extends Model implements CalendarEventable
         $project = $this->project;
         $lines = [];
 
-        $lines[] = '📁 ' . mb_strtoupper(__('meetings.project'));
+        $lines[] = '📁 '.mb_strtoupper(__('meetings.project'));
         $lines[] = '────────────────';
-        $lines[] = __('projects.name') . ': ' . $project->name;
+        $lines[] = __('projects.name').': '.$project->name;
 
         if ($project->client) {
-            $lines[] = __('clients.client') . ': ' . $project->client->name;
+            $lines[] = __('clients.client').': '.$project->client->name;
         }
 
-        $lines[] = 'Link: ' . route('projects.show', $project);
+        $lines[] = 'Link: '.route('projects.show', $project);
 
         return implode("\n", $lines);
     }
@@ -203,18 +205,18 @@ class Meeting extends Model implements CalendarEventable
     {
         $lines = [];
 
-        $lines[] = '📝 ' . mb_strtoupper(__('projects.details'));
+        $lines[] = '📝 '.mb_strtoupper(__('projects.details'));
         $lines[] = '────────────────';
-        $lines[] = __('meetings.scheduled_at') . ': ' . $this->scheduled_at->format('d/m/Y H:i');
-        $lines[] = __('meetings.duration') . ': ' . $this->duration_minutes . ' min';
-        $lines[] = __('meetings.status') . ': ' . __('meetings.status_' . $this->status);
+        $lines[] = __('meetings.scheduled_at').': '.$this->scheduled_at->format('d/m/Y H:i');
+        $lines[] = __('meetings.duration').': '.$this->duration_minutes.' min';
+        $lines[] = __('meetings.status').': '.__('meetings.status_'.$this->status);
 
         if ($this->location) {
-            $lines[] = __('meetings.location') . ': ' . $this->location;
+            $lines[] = __('meetings.location').': '.$this->location;
         }
 
         if ($this->meeting_url) {
-            $lines[] = __('meetings.meeting_url') . ': ' . $this->meeting_url;
+            $lines[] = __('meetings.meeting_url').': '.$this->meeting_url;
         }
 
         return implode("\n", $lines);
@@ -224,7 +226,7 @@ class Meeting extends Model implements CalendarEventable
     {
         $lines = [];
 
-        $lines[] = '📄 ' . mb_strtoupper(__('meetings.notes'));
+        $lines[] = '📄 '.mb_strtoupper(__('meetings.notes'));
         $lines[] = '────────────────';
 
         if ($this->description) {

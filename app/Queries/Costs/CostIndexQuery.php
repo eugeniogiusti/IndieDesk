@@ -17,15 +17,16 @@ class CostIndexQuery
     {
         return Cost::query()
             ->with(['project.client'])
-            ->when(request('project_id'), fn($q, $projectId) => $q->forProject($projectId))
-            ->when(request('type'), fn($q, $type) => $q->type($type))
-            ->when(request('currency'), fn($q, $currency) => $q->currency($currency))
-            ->when(request('date_from'), fn($q, $date) => $q->where('paid_at', '>=', $date))
-            ->when(request('date_to'), fn($q, $date) => $q->where('paid_at', '<=', $date))
-            ->when(request('search'), function($q, $search) {
-                $q->where(function($query) use ($search) {
+            ->withActiveProject()
+            ->when(request('project_id'), fn ($q, $projectId) => $q->forProject($projectId))
+            ->when(request('type'), fn ($q, $type) => $q->type($type))
+            ->when(request('currency'), fn ($q, $currency) => $q->currency($currency))
+            ->when(request('date_from'), fn ($q, $date) => $q->where('paid_at', '>=', $date))
+            ->when(request('date_to'), fn ($q, $date) => $q->where('paid_at', '<=', $date))
+            ->when(request('search'), function ($q, $search) {
+                $q->where(function ($query) use ($search) {
                     $query->where('notes', 'like', "%{$search}%")
-                          ->orWhereHas('project', fn($q) => $q->where('name', 'like', "%{$search}%"));
+                        ->orWhereHas('project', fn ($q) => $q->where('name', 'like', "%{$search}%"));
                 });
             })
             ->orderBy('paid_at', 'desc')

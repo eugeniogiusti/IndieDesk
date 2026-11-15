@@ -319,3 +319,31 @@ test('meeting can be marked as cancelled', function () {
     expect($meeting->status)->toBe('cancelled');
     expect($meeting->isCancelled())->toBeTrue();
 });
+
+test('marking a meeting from the index redirects back to the index with filters', function () {
+    $project = Project::factory()->create();
+    $meeting = Meeting::factory()->forProject($project)->scheduled()->create();
+    $indexUrl = route('meetings.index', ['status' => 'scheduled', 'page' => 2]);
+
+    $this->from($indexUrl)
+        ->post(route('meetings.complete', [$project, $meeting]))
+        ->assertRedirect($indexUrl);
+
+    $other = Meeting::factory()->forProject($project)->scheduled()->create();
+
+    $this->from($indexUrl)
+        ->post(route('meetings.cancel', [$project, $other]))
+        ->assertRedirect($indexUrl);
+});
+
+test('meetings index shows quick status actions only for scheduled meetings', function () {
+    $project = Project::factory()->create();
+    $scheduled = Meeting::factory()->forProject($project)->scheduled()->create();
+    $completed = Meeting::factory()->forProject($project)->create(['status' => 'completed']);
+
+    $this->get(route('meetings.index'))
+        ->assertOk()
+        ->assertSee(route('meetings.complete', [$project, $scheduled]))
+        ->assertSee(route('meetings.cancel', [$project, $scheduled]))
+        ->assertDontSee(route('meetings.complete', [$project, $completed]));
+});

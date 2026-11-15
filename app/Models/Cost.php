@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToActiveProject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 class Cost extends Model
 {
-    use HasFactory;
+    use BelongsToActiveProject, HasFactory;
 
     protected static function boot()
     {
@@ -93,7 +94,7 @@ class Cost extends Model
     {
         return $query->whereBetween('paid_at', [
             now()->startOfMonth(),
-            now()->endOfMonth()
+            now()->endOfMonth(),
         ]);
     }
 
@@ -101,7 +102,7 @@ class Cost extends Model
     {
         return $query->whereBetween('paid_at', [
             now()->startOfYear(),
-            now()->endOfYear()
+            now()->endOfYear(),
         ]);
     }
 
@@ -111,7 +112,7 @@ class Cost extends Model
     }
 
     /* -----------------------------------------------------------------
-     |  HELPERS 
+     |  HELPERS
      |-----------------------------------------------------------------*/
 
     public function getCurrencySymbol(): string
@@ -123,7 +124,7 @@ class Cost extends Model
     {
         $symbol = $this->getCurrencySymbol();
         $formatted = number_format($this->amount, 2, ',', '.');
-        
+
         return "{$symbol} {$formatted}";
     }
 
@@ -132,13 +133,12 @@ class Cost extends Model
         return $this->paid_at->isAfter(now()->subDays(7));
     }
 
-
-     /**
+    /**
      * Check if cost has receipt uploaded
      */
     public function hasReceipt(): bool
     {
-        return !is_null($this->receipt_path);
+        return ! is_null($this->receipt_path);
     }
 
     /**
@@ -154,10 +154,10 @@ class Cost extends Model
      */
     public function getReceiptDownloadUrl(): ?string
     {
-        if (!$this->hasReceipt()) {
+        if (! $this->hasReceipt()) {
             return null;
         }
-        
+
         return route('receipts.download', [$this->project, $this]);
     }
 
@@ -166,10 +166,10 @@ class Cost extends Model
      */
     public function getReceiptPreviewUrl(): ?string
     {
-        if (!$this->hasReceipt()) {
+        if (! $this->hasReceipt()) {
             return null;
         }
-        
+
         return route('receipts.preview', [$this->project, $this]);
     }
 
@@ -178,10 +178,10 @@ class Cost extends Model
      */
     public function getReceiptDeleteUrl(): ?string
     {
-        if (!$this->hasReceipt()) {
+        if (! $this->hasReceipt()) {
             return null;
         }
-        
+
         return route('receipts.destroy', [$this->project, $this]);
     }
 

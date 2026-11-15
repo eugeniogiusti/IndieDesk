@@ -17,6 +17,7 @@ class TimesheetIndexQuery
     {
         return Timesheet::query()
             ->with(['project.client'])
+            ->withActiveProject()
             ->when(request('search'), function ($q, $search) {
                 $q->whereHas('project', fn ($q) => $q->where('name', 'like', "%{$search}%"));
             })
